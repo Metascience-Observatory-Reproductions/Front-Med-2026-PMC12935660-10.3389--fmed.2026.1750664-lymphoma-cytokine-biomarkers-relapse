@@ -34,20 +34,76 @@ The article contains no sentence about simulated, synthetic, random or generated
 
 ```python
 import numpy as np
-np.random.seed(2025)                      # legacy RandomState, seeded with 2025
-def col(rel, non):                        # relapse group (78 rows) first, then non-relapse (182)
-    return np.concatenate([np.random.normal(*rel, 78), np.random.normal(*non, 182)])
-age = col((53.2, 12.1), (56.8, 11.5)); bmi = col(...); ldh = col(...); b2mg0 = col(...); lymph = col(...)
-sex = np.concatenate([np.random.binomial(1, .6410, 78), np.random.binomial(1, .5495, 182)])
-# ... stage, IPI, B symptoms, R-CHOP, transplant the same way, then:
-chemo = col((6.2, 1.0), (6.4, 0.8))
-pathology = np.random.choice(3, 78, p=[.6410, .1923, ...]); np.random.choice(3, 182, p=[.5495, .1923, ...])
-# IL-6, TNF-α, β₂-MG at T1, T2, T3 = col(...), in that order, then
-time = np.concatenate([3 + 21*np.random.random_sample(78), 24 + 12*np.random.random_sample(182)])
-# delta_IL6 = IL6_T2 - IL6_T1 and delta_B2MG = B2MG_T2 - B2MG_T1, from the UNROUNDED values
+
+np.random.seed(2025)                      # legacy RandomState, seeded once; draw in this order
+
+
+def normal(relapse, non_relapse):         # (mean, SD) per group; relapse rows 1-78, then non-relapse rows 79-260
+    return np.concatenate([np.random.normal(*relapse, 78), np.random.normal(*non_relapse, 182)])
+
+
+def binary(p_relapse, p_non_relapse):     # 0/1 column with the group's proportion of 1s
+    return np.concatenate([np.random.binomial(1, p_relapse, 78), np.random.binomial(1, p_non_relapse, 182)])
+
+
+# Table 1 baseline covariates (normal)
+age_years = normal((53.20, 12.10), (56.80, 11.50))
+BMI = normal((23.80, 3.20), (24.10, 3.00))
+LDH_U_L = normal((310.50, 95.30), (250.40, 80.20))
+baseline_B2MG_mg_L = normal((3.90, 1.20), (3.10, 1.00))
+lymphocyte_1e9_L = normal((1.25, 0.45), (1.50, 0.50))
+
+# Table 1 percentages (0/1 columns)
+sex_male = binary(0.6410, 0.5495)
+stage_III_IV = binary(0.7692, 0.4945)
+high_IPI_3_5 = binary(0.5769, 0.3297)
+B_symptoms = binary(0.5128, 0.2747)
+RCHOP_based_regimen = binary(0.7692, 0.8516)
+autologous_transplant = binary(0.2564, 0.3297)
+
+chemo_cycles = normal((6.20, 1.00), (6.40, 0.80))     # Table 1
+
+# pathology_type: DLBCL, T-cell, Other (remainder); Table 1 percentages
+labels = np.array(["DLBCL", "T-cell", "Other"])
+pathology_type = np.concatenate([
+    labels[np.random.choice(3, 78, p=[0.6410, 0.1923, 1 - 0.6410 - 0.1923])],
+    labels[np.random.choice(3, 182, p=[0.5495, 0.1923, 1 - 0.5495 - 0.1923])]])
+
+# Table 2 serum levels at T1, T2, T3 (normal)
+IL6_T1_pg_mL = normal((12.73, 4.18), (9.47, 3.31))
+IL6_T2_pg_mL = normal((15.84, 4.96), (10.36, 3.44))
+IL6_T3_pg_mL = normal((18.59, 5.47), (11.12, 3.87))
+TNFa_T1_pg_mL = normal((19.63, 6.33), (15.27, 5.14))
+TNFa_T2_pg_mL = normal((23.92, 7.18), (16.51, 5.48))
+TNFa_T3_pg_mL = normal((27.84, 7.82), (17.46, 6.12))
+B2MG_T1_mg_L = normal((3.87, 1.17), (3.12, 0.97))
+B2MG_T2_mg_L = normal((4.54, 1.28), (3.27, 1.05))
+B2MG_T3_mg_L = normal((5.16, 1.41), (3.34, 1.08))
+
+# time_to_event_months: uniform on [3, 24) for relapse rows, [24, 36) for non-relapse rows
+time_to_event_months = np.concatenate([3 + 21 * np.random.random_sample(78),
+                                       24 + 12 * np.random.random_sample(182)])
+
+# derived columns, from the unrounded values
+delta_IL6_T2_T1 = IL6_T2_pg_mL - IL6_T1_pg_mL
+delta_B2MG_T2_T1 = B2MG_T2_mg_L - B2MG_T1_mg_L
+
+# every printed value is the generated value rounded to 2 decimals
+columns = {"time_to_event_months": time_to_event_months, "age_years": age_years, "sex_male": sex_male,
+           "BMI": BMI, "pathology_type": pathology_type, "stage_III_IV": stage_III_IV,
+           "high_IPI_3_5": high_IPI_3_5, "B_symptoms": B_symptoms, "LDH_U_L": LDH_U_L,
+           "baseline_B2MG_mg_L": baseline_B2MG_mg_L, "lymphocyte_1e9_L": lymphocyte_1e9_L,
+           "RCHOP_based_regimen": RCHOP_based_regimen, "chemo_cycles": chemo_cycles,
+           "autologous_transplant": autologous_transplant, "IL6_T1_pg_mL": IL6_T1_pg_mL,
+           "IL6_T2_pg_mL": IL6_T2_pg_mL, "IL6_T3_pg_mL": IL6_T3_pg_mL, "TNFa_T1_pg_mL": TNFa_T1_pg_mL,
+           "TNFa_T2_pg_mL": TNFa_T2_pg_mL, "TNFa_T3_pg_mL": TNFa_T3_pg_mL, "B2MG_T1_mg_L": B2MG_T1_mg_L,
+           "B2MG_T2_mg_L": B2MG_T2_mg_L, "B2MG_T3_mg_L": B2MG_T3_mg_L,
+           "delta_IL6_T2_T1": delta_IL6_T2_T1, "delta_B2MG_T2_T1": delta_B2MG_T2_T1}
+for name, values in columns.items():
+    print(name, np.round(values[:3], 2) if values.dtype.kind == "f" else values[:3])
 ```
 
-The full program is `generate()` in `replay.py`. Every printed value is the generated value rounded to 2 decimals.
+The same program, as the function `generate()`, is in `replay.py`. Every printed value is the generated value rounded to 2 decimals.
 
 - **Continuous columns: 15 columns × 260 = 3,900 cells.** Each is `normal(mean, SD)` with the group's mean and SD. The pairs are the paper's printed ones: Table 1 for age, BMI, LDH, baseline β₂-MG, lymphocytes and chemotherapy cycles (for example age 53.20 ± 12.10 relapse, 56.80 ± 11.50 non-relapse), Table 2 for the nine biomarker columns (for example IL-6 at T1: 12.73 ± 4.18 and 9.47 ± 3.31).
 - **0/1 columns: 6 columns × 260 = 1,560 cells.** Each is `binomial(1, p)` with `p` equal to the Table 1 percentage of the group (for example male 64.10% and 54.95%, Ann Arbor III–IV 76.92% and 49.45%).
