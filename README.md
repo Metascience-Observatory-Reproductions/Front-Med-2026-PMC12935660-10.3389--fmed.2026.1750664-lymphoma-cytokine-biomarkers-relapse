@@ -12,6 +12,10 @@
 Ma Y., Song J., Song C., Zhang X. "Dynamic changes in serum IL-6, TNF-α, and β₂-microglobulin as early predictors of post-treatment relapse in lymphoma: a prospective cohort study." *Frontiers in Medicine* 2026; 13: 1750664, published 12 February 2026.
 [doi:10.3389/fmed.2026.1750664](https://doi.org/10.3389/fmed.2026.1750664) · [Europe PMC](https://europepmc.org/article/PMC/PMC12935660).
 
+## Important
+
+Findings discussed in this README file are presented for informational purposes only. Nothing shown or expressed is intended to be an accusation of misconduct against any party, nor should be used in place of an independent investigation by responsible authorities. We believe the material included here is accurate; however, this material has not been independently verified, audited, or tested. We cannot and do not guarantee that it is error-free. Everything here is based on publicly available information, which may be incomplete or in error. Additional information, such as raw data or clarification by the authors, could affect the information presented and any concerns expressed. So far as we know, none of the authors involved in the production of this material have any financial conflicts of interest with the research or researchers discussed.
+
 ## Dataset
 
 `Table_2.XLSX` (Sheet1) is the paper's only supplementary spreadsheet. It has one row per patient: outcome (`relapse`, `time_to_event_months`), 13 baseline and treatment covariates, the nine serum levels (IL-6, TNF-α and β₂-MG at T1–T3) and two difference columns, `delta_IL6_T2_T1` and `delta_B2MG_T2_T1`. Rows 1–78 are the relapse group, rows 79–260 the non-relapse group. `Front-Med-2026-PMC12935660-10.3389--fmed.2026.1750664-lymphoma-cytokine-biomarkers-relapse.csv` is a verbatim transcription of the sheet (checked cell by cell in `checks.py`, item 1).
@@ -206,7 +210,3 @@ cd rngdetect_replay_kit && python replay.py && octave --no-gui --quiet replay.m
 ```
 
 **Funding stated** (Funding statement). "The author(s) declared that financial support was not received for this work and/or its publication."
-
-## Important
-
-Findings discussed in this README file are presented for informational purposes only. Nothing shown or expressed is intended to be an accusation of misconduct against any party, nor should be used in place of an independent investigation by responsible authorities. We believe the material included here is accurate; however, this material has not been independently verified, audited, or tested. We cannot and do not guarantee that it is error-free. Everything here is based on publicly available information, which may be incomplete or in error. Additional information, such as raw data or clarification by the authors, could affect the information presented and any concerns expressed. So far as we know, none of the authors involved in the production of this material have any financial conflicts of interest with the research or researchers discussed.
